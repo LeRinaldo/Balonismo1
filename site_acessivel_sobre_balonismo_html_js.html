@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Balonismo Acessível</title>
+  <meta name="description" content="Site educativo sobre balonismo com recursos de acessibilidade: contraste alto, tamanho do texto, navegação por teclado e mais." />
+  <style>
+    /* =====================
+       Estilos base e acessibilidade
+       ===================== */
+    :root {
+      --bg: #ffffff;
+      --text: #1b1b1b;
+      --muted: #505a6b;
+      --primary: #1f6feb; /* azul com bom contraste */
+      --accent: #ef4444;  /* vermelho para estados */
+      --card: #f6f8fa;
+      --focus: #ff9900;
+      --radius: 14px;
+      --base-font-size: 16px; /* será ajustada via JS */
+      --line: #e5e7eb;
+    }
+
+    /* Modo de alto contraste (aplicado via classe .contrast no <html>) */
+    html.contrast {
+      --bg: #000000;
+      --text: #ffffff;
+      --muted: #d1d5db;
+      --primary: #00ffff; /* ciano */
+      --accent: #ffcc00;
+      --card: #111111;
+      --line: #333333;
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      scroll-behavior: smooth;
+      color-scheme: light dark;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    /* Link de pular para o conteúdo */
+    .skip-link {
+      position: absolute;
+      left: 0;
+      top: -50px;
+      background: var(--primary);
+      color: #fff;
+      padding: .75rem 1rem;
+      border-radius: 0 0 var(--radius) var(--radius);
+      z-index: 1000;
+    }
+    .skip-link:focus {
+      top: 0;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      z-index: 10;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      padding: .5rem .75rem;
+      border-radius: var(--radius);
+    }
+
+    nav a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: .5rem .75rem;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .btn[aria-pressed="true"] { border-color: var(--primary); }
+    .btn:hover { filter: brightness(0.98); }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding-block: 1rem 3rem;
+    }
+
+    section, article {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    h1, h2, h3 { line-height: 1.25; }
+    h1 { font-size: clamp(1.6rem, 2.5vw, 2.2rem); margin: .5rem 0; }
+    h2 { font-size: clamp(1.3rem, 2vw, 1.8rem); margin: .25rem 0 .5rem; }
+    h3 { font-size: clamp(1.1rem, 1.6vw, 1.3rem); margin: .25rem 0 .25rem; }
+
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+    @media (min-width: 800px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .tag {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: .25rem .5rem;
+      border-radius: .5rem;
+      font-size: .85rem;
+    }
+
+    .notice { color: var(--muted); font-size: .95rem; }
+
+    /* Accordion (FAQ) nativo com <details> */
+    details {
+      border: 1px solid var(--line);
+      border-radius: .75rem;
+      padding: .75rem 1rem;
+      background: #fff0; /* transparente para herdar */
+    }
+    details + details { margin-top: .5rem; }
+    summary { cursor: pointer; font-weight: 600; }
+
+    /* Tabela acessível */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: auto;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: .5rem .75rem;
+      vertical-align: top;
+    }
+    th { background: #00000010; text-align: left; }
+    caption { text-align: left; padding: .5rem 0; font-weight: 600; }
+
+    /* Carrossel simples acessível */
+    .carousel {
+      position: relative;
+      display: grid;
+      gap: .5rem;
+      justify-items: center;
+    }
+    .carousel-viewport {
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 16/9;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #fde68a, #fca5a5 50%, #93c5fd);
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+    }
+    .carousel figure { margin: 0; text-align: center; }
+    .carousel figcaption { font-size: .95rem; margin-top: .5rem; color: var(--muted); }
+
+    .carousel-controls { display: flex; gap: .5rem; }
+
+    /* Formulário */
+    form {
+      display: grid;
+      gap: .75rem;
+    }
+    label { font-weight: 600; }
+    input, textarea, select {
+      width: 100%;
+      padding: .6rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: .5rem;
+      background: #fff;
+      color: inherit;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--muted);
+      padding: 2rem 1rem;
+    }
+
+    /* Texto apenas para leitores de tela */
+    .sr-only {
+      position: absolute !important;
+      height: 1px; width: 1px;
+      overflow: hidden;
+      clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap;
+    }
+
+    /* Respeitar usuários que preferem menos animações */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+
+  <header role="banner">
+    <div class="container topbar" aria-label="Barra superior">
+      <div style="display:flex; align-items:center; gap:.5rem">
+        <!-- Logotipo em SVG com título acessível -->
+        <svg width="40" height="40" viewBox="0 0 100 100" role="img" aria-labelledby="logoTitle logoDesc">
+          <title id="logoTitle">Logotipo: Balão de ar quente estilizado</title>
+          <desc id="logoDesc">Um balão de ar quente em degradê dentro de um círculo.</desc>
+          <defs>
+            <linearGradient id="g" x1="0" x2="1">
+              <stop offset="0%" stop-color="#f59e0b"/>
+              <stop offset="50%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#3b82f6"/>
+            </linearGradient>
+          </defs>
+          <circle cx="50" cy="50" r="48" fill="url(#g)" opacity=".15" />
+          <path d="M50 12c-16 0-28 12-28 26 0 14 12 30 28 30s28-16 28-30c0-14-12-26-28-26z" fill="url(#g)" stroke="#1f2937" stroke-width="2"/>
+          <rect x="44" y="70" width="12" height="10" rx="2" fill="#1f2937"/>
+        </svg>
+        <div>
+          <h1 style="margin:0">Balonismo Acessível</h1>
+          <p class="notice" style="margin:.15rem 0 0">Informações, segurança e curiosidades para todos</p>
+        </div>
+      </div>
+
+      <div class="controls" role="group" aria-label="Controles de acessibilidade">
+        <button id="btn-contrast" class="btn" aria-pressed="false">Contraste</button>
+        <button id="btn-font-dec" class="btn" aria-label="Diminuir tamanho do texto">A-</button>
+        <button id="btn-font-reset" class="btn" aria-label="Tamanho padrão do texto">A</button>
+        <button id="btn-font-inc" class="btn" aria-label="Aumentar tamanho do texto">A+</button>
+      </div>
+    </div>
+
+    <nav class="container" role="navigation" aria-label="Navegação principal">
+      <div style="display:flex; flex-wrap:wrap; gap:.25rem .5rem">
+        <a href="#o-que-e">O que é</a>
+        <a href="#historia">História</a>
+        <a href="#seguranca">Segurança</a>
+        <a href="#eventos">Eventos</a>
+        <a href="#galeria">Galeria</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contato">Contato</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Região para mensagens ao leitor de tela -->
+  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="conteudo" class="container" role="main">
+    <section id="o-que-e" aria-labelledby="h-oquee">
+      <h2 id="h-oquee">O que é balonismo?</h2>
+      <p>
+        Balonismo é a navegação aérea realizada por <strong>balões de ar quente</strong>. O voo ocorre porque o ar dentro do envelope
+        (a grande "cúpula" do balão) é aquecido, tornando-se menos denso que o ar externo, o que cria <em>flutuabilidade</em>.
+      </p>
+      <ul>
+        <li><span class="tag" aria-hidden="true">Esporte</span> Competições de precisão de voo.</li>
+        <li><span class="tag" aria-hidden="true">Turismo</span> Passeios cênicos ao nascer do sol.</li>
+        <li><span class="tag" aria-hidden="true">Ciência</span> Estudos meteorológicos e educacionais.</li>
+      </ul>
+    </section>
+
+    <section id="historia" aria-labelledby="h-historia" class="grid grid-2">
+      <article>
+        <h2 id="h-historia">Breve história</h2>
+        <p>
+          Os primeiros voos tripulados com balões de ar quente ocorreram no século XVIII. Desde então, a tecnologia evoluiu,
+          melhorando a <strong>segurança</strong>, o controle e os materiais do envelope.
+        </p>
+        <p class="notice">Curiosidade: os voos costumam ocorrer ao amanhecer, quando os ventos são mais calmos.</p>
+      </article>
+      <article aria-labelledby="h-como-funciona">
+        <h3 id="h-como-funciona">Como funciona</h3>
+        <ol>
+          <li>Aquece-se o ar com o maçarico;</li>
+          <li>O balão ganha sustentação e decola;</li>
+          <li>A altitude é controlada variando a temperatura interna;</li>
+          <li>O deslocamento horizontal depende dos ventos.</li>
+        </ol>
+      </article>
+    </section>
+
+    <section id="seguranca" aria-labelledby="h-seguranca" class="grid grid-2">
+      <div>
+        <h2 id="h-seguranca">Segurança no balonismo</h2>
+        <ul>
+          <li>Voe com <strong>operadores credenciados</strong> e pilotos habilitados;</li>
+          <li>Respeite as <strong>condições climáticas</strong> e orientações da equipe;</li>
+          <li>Use roupas adequadas e evite objetos soltos;</li>
+          <li>Antes do voo, participe do <strong>briefing de segurança</strong>.</li>
+        </ul>
+      </div>
+      <div role="region" aria-label="Demonstração visual de um balão">
+        <!-- Ilustração SVG de balão com descrição -->
+        <figure class="carousel-viewport" aria-hidden="false">
+          <svg viewBox="0 0 200 200" role="img" aria-labelledby="svgtitle svgdesc">
+            <title id="svgtitle">Ilustração de um balão de ar quente</title>
+            <desc id="svgdesc">Balão colorido com envelope listrado e cesto marrom.</desc>
+            <defs>
+              <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#93c5fd"/>
+                <stop offset="100%" stop-color="#bfdbfe"/>
+              </linearGradient>
+              <linearGradient id="balloon" x1="0" x2="1">
+                <stop offset="0%" stop-color="#f59e0b"/>
+                <stop offset="50%" stop-color="#ef4444"/>
+                <stop offset="100%" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="200" height="200" fill="url(#sky)"/>
+            <ellipse cx="100" cy="80" rx="60" ry="70" fill="url(#balloon)" stroke="#1f2937" stroke-width="2"/>
+            <rect x="90" y="150" width="20" height="18" fill="#8b5e34" stroke="#1f2937" rx="3"/>
+            <line x1="95" y1="140" x2="95" y2="150" stroke="#1f2937"/>
+            <line x1="105" y1="140" x2="105" y2="150" stroke="#1f2937"/>
+          </svg>
+          <figcaption>Componentes principais: envelope, maçarico e cesto.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="eventos" aria-labelledby="h-eventos">
+      <h2 id="h-eventos">Agenda de eventos (exemplo)</h2>
+      <p class="notice">Esta é uma tabela de exemplo. Substitua com datas reais da sua região.</p>
+      <table role="table">
+        <caption>Eventos de balonismo</caption>
+        <thead>
+          <tr>
+            <th scope="col">Data</th>
+            <th scope="col">Cidade</th>
+            <th scope="col">Atividades</th>
+            <th scope="col">Acessibilidade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>15–17/09</td>
+            <td>Timbó (SC)</td>
+            <td>Voos cativos, competições de navegação</td>
+            <td>Rampa de acesso, intérprete de Libras</td>
+          </tr>
+          <tr>
+            <td>03–05/10</td>
+            <td>Piracicaba (SP)</td>
+            <td>Night glow, oficinas educativas</td>
+            <td>Banheiros acessíveis, mapa tátil</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="galeria" aria-labelledby="h-galeria">
+      <h2 id="h-galeria">Galeria (carrossel acessível)</h2>
+      <div class="carousel" role="region" aria-label="Carrossel de imagens de balões">
+        <div id="carousel-viewport" class="carousel-viewport" role="group" aria-roledescription="carrossel" aria-live="polite" aria-atomic="true" aria-label="Slide 1 de 3">
+          <figure>
+            <svg viewBox="0 0 300 170" role="img" aria-labelledby="c1t c1d">
+              <title id="c1t">Balões ao amanhecer</title>
+              <desc id="c1d">Três balões coloridos decolam com o sol surgindo ao fundo.</desc>
+              <defs>
+                <linearGradient id="dawn" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#fde68a"/>
+                  <stop offset="100%" stop-color="#93c5fd"/>
+                </linearGradient>
+              </defs>
+              <rect width="300" height="170" fill="url(#dawn)"/>
+              <circle cx="250" cy="30" r="18" fill="#fcd34d"/>
+              <ellipse cx="70" cy="80" rx="28" ry="34" fill="#ef4444"/>
+              <ellipse cx="150" cy="60" rx="24" ry="30" fill="#3b82f6"/>
+              <ellipse cx="230" cy="95" rx="22" ry="28" fill="#10b981"/>
+            </svg>
+            <figcaption>Amanhecer perfeito para o voo.</figcaption>
+          </figure>
+        </div>
+        <div class="carousel-controls" role="group" aria-label="Controles do carrossel">
+          <button class="btn" id="prev" aria-label="Slide anterior">Anterior</button>
+          <button class="btn" id="next" aria-label="Próximo slide">Próximo</button>
+        </div>
+      </div>
+      <p class="notice">Use as teclas 
+        <kbd>←</kbd> e <kbd>→</kbd> para navegar pelos slides.</p>
+    </section>
+
+    <section id="faq" aria-labelledby="h-faq" class="grid">
+      <h2 id="h-faq">Perguntas frequentes</h2>
+      <details>
+        <summary>Quem pode voar de balão?</summary>
+        <div>
+          A maioria das pessoas saudáveis pode voar. Gestantes e pessoas com restrições específicas devem consultar um médico e avisar a equipe.
+        </div>
+      </details>
+      <details>
+        <summary>Qual é o melhor horário?</summary>
+        <div>Normalmente ao amanhecer, quando os ventos estão mais estáveis e a temperatura é mais baixa.</div>
+      </details>
+      <details>
+        <summary>O que vestir?</summary>
+        <div>Roupas confortáveis, calçados fechados e um casaco leve. Evite objetos soltos.</div>
+      </details>
+    </section>
+
+    <section id="contato" aria-labelledby="h-contato">
+      <h2 id="h-contato">Contato</h2>
+      <form id="form">
+        <div>
+          <label for="nome">Nome</label>
+          <input id="nome" name="nome" type="text" required aria-required="true" />
+        </div>
+        <div>
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" required aria-required="true" />
+        </div>
+        <div>
+          <label for="msg">Mensagem</label>
+          <textarea id="msg" name="mensagem" rows="4" required aria-required="true"></textarea>
+        </div>
+        <button class="btn" type="submit">Enviar</button>
+        <p class="notice" id="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <p>
+        Feito com foco em acessibilidade: navegação por teclado, contraste ajustável, tamanho do texto configurável e componentes com marcação semântica.
+      </p>
+      <p>© <span id="year"></span> Balonismo Acessível</p>
+    </div>
+  </footer>
+
+  <script>
+    // =====================
+    // Preferências de acessibilidade (persistência em localStorage)
+    // =====================
+    const html = document.documentElement;
+    const live = document.getElementById('live');
+    const btnContrast = document.getElementById('btn-contrast');
+    const btnFontDec = document.getElementById('btn-font-dec');
+    const btnFontInc = document.getElementById('btn-font-inc');
+    const btnFontReset = document.getElementById('btn-font-reset');
+
+    const PREFS_KEY = 'prefs-acessibilidade-balonismo';
+    const prefsDefault = { contrast: false, fontSize: 16 };
+
+    function loadPrefs(){
+      try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {...prefsDefault}; }
+      catch { return {...prefsDefault}; }
+    }
+    function savePrefs(p){
+      localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+    }
+
+    let prefs = loadPrefs();
+
+    function applyPrefs(){
+      html.classList.toggle('contrast', !!prefs.contrast);
+      html.style.setProperty('--base-font-size', (prefs.fontSize || 16) + 'px');
+      btnContrast.setAttribute('aria-pressed', String(!!prefs.contrast));
+    }
+
+    function announce(msg){
+      live.textContent = msg;
+      // limpa depois de um tempo para evitar acúmulo
+      setTimeout(() => { if(live.textContent === msg) live.textContent=''; }, 3000);
+    }
+
+    applyPrefs();
+
+    btnContrast.addEventListener('click', () => {
+      prefs.contrast = !prefs.contrast;
+      applyPrefs();
+      savePrefs(prefs);
+      announce(prefs.contrast ? 'Modo de alto contraste ativado.' : 'Modo de alto contraste desativado.');
+    });
+
+    function setFontSize(px){
+      prefs.fontSize = Math.min(22, Math.max(12, px));
+      applyPrefs();
+      savePrefs(prefs);
+      announce('Tamanho do texto: ' + prefs.fontSize + ' pixels.');
+    }
+
+    btnFontInc.addEventListener('click', () => setFontSize((prefs.fontSize || 16) + 1));
+    btnFontDec.addEventListener('click', () => setFontSize((prefs.fontSize || 16) - 1));
+    btnFontReset.addEventListener('click', () => setFontSize(16));
+
+    // atalhos de teclado: Alt+Shift+= para aumentar, Alt+Shift+- para diminuir
+    window.addEventListener('keydown', (e) => {
+      if (e.altKey && e.shiftKey && (e.key === '=' || e.key === '+')) { e.preventDefault(); setFontSize((prefs.fontSize||16)+1); }
+      if (e.altKey && e.shiftKey && (e.key === '-' )) { e.preventDefault(); setFontSize((prefs.fontSize||16)-1); }
+      if (e.altKey && e.shiftKey && (e.key.toLowerCase() === 'c')) { e.preventDefault(); btnContrast.click(); }
+    });
+
+    // =====================
+    // Carrossel acessível (teclado e leitores de tela)
+    // =====================
+    const slides = [
+      {
+        label: 'Slide 1 de 3',
+        fig: `<figure>\n  <svg viewBox=\"0 0 300 170\" role=\"img\" aria-labelledby=\"c1t c1d\">\n    <title id=\"c1t\">Balões ao amanhecer</title>\n    <desc id=\"c1d\">Três balões coloridos decolam com o sol surgindo ao fundo.</desc>\n    <defs><linearGradient id=\"dawn2\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\"><stop offset=\"0%\" stop-color=\"#fde68a\"/><stop offset=\"100%\" stop-color=\"#93c5fd\"/></linearGradient></defs>\n    <rect width=\"300\" height=\"170\" fill=\"url(#dawn2)\"/>\n    <circle cx=\"250\" cy=\"30\" r=\"18\" fill=\"#fcd34d\"/>\n    <ellipse cx=\"70\" cy=\"80\" rx=\"28\" ry=\"34\" fill=\"#ef4444\"/>\n    <ellipse cx=\"150\" cy=\"60\" rx=\"24\" ry=\"30\" fill=\"#3b82f6\"/>\n    <ellipse cx=\"230\" cy=\"95\" rx=\"22\" ry=\"28\" fill=\"#10b981\"/>\n  </svg>\n  <figcaption>Amanhecer perfeito para o voo.</figcaption>\n</figure>`
+      },
+      {
+        label: 'Slide 2 de 3',
+        fig: `<figure>\n  <svg viewBox=\"0 0 300 170\" role=\"img\" aria-labelledby=\"c2t c2d\">\n    <title id=\"c2t\">Preparação do envelope</title>\n    <desc id=\"c2d\">Equipe inflando o envelope do balão no solo.</desc>\n    <rect width=\"300\" height=\"170\" fill=\"#bfdbfe\"/>\n    <rect x=\"0\" y=\"120\" width=\"300\" height=\"50\" fill=\"#86efac\"/>\n    <ellipse cx=\"150\" cy=\"90\" rx=\"70\" ry=\"40\" fill=\"#ef4444\"/>\n  </svg>\n  <figcaption>Inflagem e checagem de segurança.</figcaption>\n</figure>`
+      },
+      {
+        label: 'Slide 3 de 3',
+        fig: `<figure>\n  <svg viewBox=\"0 0 300 170\" role=\"img\" aria-labelledby=\"c3t c3d\">\n    <title id=\"c3t\">Night glow</title>\n    <desc id=\"c3d\">Balões ancorados iluminando a noite com os maçaricos.</desc>\n    <rect width=\"300\" height=\"170\" fill=\"#1f2937\"/>\n    <circle cx=\"80\" cy=\"85\" r=\"30\" fill=\"#f59e0b\"/>\n    <circle cx=\"160\" cy=\"85\" r=\"30\" fill=\"#ef4444\"/>\n    <circle cx=\"240\" cy=\"85\" r=\"30\" fill=\"#3b82f6\"/>\n  </svg>\n  <figcaption>Show de luzes com balões.</figcaption>\n</figure>`
+      }
+    ];
+
+    const viewport = document.getElementById('carousel-viewport');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    let index = 0;
+
+    function renderSlide(){
+      viewport.innerHTML = slides[index].fig;
+      viewport.setAttribute('aria-label', slides[index].label);
+    }
+
+    renderSlide();
+
+    function go(delta){
+      index = (index + delta + slides.length) % slides.length;
+      renderSlide();
+    }
+
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+
+    // Navegação por setas
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { go(-1); }
+      if (e.key === 'ArrowRight') { go(1); }
+    });
+
+    // =====================
+    // Formulário com feedback acessível
+    // =====================
+    const form = document.getElementById('form');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('nome').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const msg = document.getElementById('msg').value.trim();
+
+      if (!nome || !email || !msg) {
+        status.textContent = 'Por favor, preencha todos os campos obrigatórios.';
+        status.style.color = 'var(--accent)';
+        return;
+      }
+      status.style.color = 'inherit';
+      status.textContent = 'Mensagem enviada! Obrigado pelo contato, ' + nome + '.';
+      announce('Formulário enviado com sucesso.');
+      form.reset();
+    });
+
+    // Ano atual no rodapé
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
